@@ -19,8 +19,7 @@ env:
 jobs:
   build:
     permissions:
-      contents: write  # action-gh-release creates the release
-      id-token: write  # PyPI trusted publishing
+      contents: read
     strategy:
       matrix:
         os: [ubuntu-24.04, macos-latest, windows-latest]
@@ -89,13 +88,53 @@ jobs:
 
       - name: Extract version
         if: ${{ (matrix.python-version == env.XPY) && (matrix.os == env.XOS) }}
+        run: |
+          grep '^version =' pyproject.toml | sed -E "s/version = \"([^\"]+)\"/\1/" > release-version.txt
+
+      - name: Upload release files
+        if: ${{ (matrix.python-version == env.XPY) && (matrix.os == env.XOS) }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release
+          path: |
+            dist
+            release-version.txt
+          if-no-files-found: error
+
+      - name: Archive artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: qa-results-${{ matrix.python-version }}-${{ matrix.os }}
+          path: |
+            build/qa-${{ matrix.python-version }}-${{ matrix.os}}
+            dist
+            .keepme
+        # Use always() to always run this step to publish test results when there are test failures
+        if: always()
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # action-gh-release creates the release
+      id-token: write  # PyPI trusted publishing
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release
+
+      - name: Read version
         id: get_version
         run: |
-          VERSION=$(grep '^version =' pyproject.toml | sed -E "s/version = \"([^\"]+)\"/\1/")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          VERSION=$(cat release-version.txt)
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::release-version.txt does not hold a plain version"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Upload to GitHub Release
-        if: ${{ (matrix.python-version == env.XPY) && (matrix.os == env.XOS) }}
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
           tag_name: v${{ steps.get_version.outputs.version }}
@@ -109,15 +148,3 @@ jobs:
 
       - name: "Publish beta package to pypi"
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
-        if: ${{ (matrix.python-version == env.XPY) && (matrix.os == env.XOS) }}
-
-      - name: Archive artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: qa-results-${{ matrix.python-version }}-${{ matrix.os }}
-          path: |
-            build/qa-${{ matrix.python-version }}-${{ matrix.os}}
-            dist
-            .keepme
-        # Use always() to always run this step to publish test results when there are test failures
-        if: always()
