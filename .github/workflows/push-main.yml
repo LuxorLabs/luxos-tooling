@@ -5,7 +5,7 @@ on:
     branches:
       - main
     tags:
-      - '*'
+      - v*
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
@@ -115,6 +115,11 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
+    # The pypi environment deploys only from main and v* tags, and PyPI
+    # accepts uploads only from this environment.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/luxos
     permissions:
       contents: write  # action-gh-release creates the release
       id-token: write  # PyPI trusted publishing
@@ -134,7 +139,24 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # Only admins may create v* tags (ruleset), so after a version bump
+      # the release waits until an admin pushes the new tag.
+      - name: Check release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.get_version.outputs.version }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq '[.[] | select(.ref == "refs/tags/" + env.TAG)] | length')
+          if [ "$n" = 1 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$TAG is not pushed yet; skipping the GitHub release upload"
+          fi
+
       - name: Upload to GitHub Release
+        if: steps.tag.outputs.exists == 'true'
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
           tag_name: v${{ steps.get_version.outputs.version }}

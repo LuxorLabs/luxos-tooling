@@ -50,6 +50,11 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
+    # The pypi environment deploys only from main and v* tags, and PyPI
+    # accepts uploads only from this environment.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/luxos
     permissions:
       id-token: write  # PyPI trusted publishing
     steps:
