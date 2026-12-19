@@ -1,0 +1,71 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["every weekend"],
+  "labels": ["dependencies", "renovate"],
+  "configMigration": true,
+  "rebaseWhen": "conflicted",
+  "lockFileMaintenance": {
+    "description": [
+      "No Renovate age gate here: uv enforces the cooldown for lock file refreshes through --exclude-newer=P14D in each lock's header, and it is the only side that sees the transitive versions uv picks.",
+      "A refresh is only true of the tree it resolved against, so every merge to main leaves this branch describing a requirements.in that has moved. Rebasing on the base branch regenerates it, which keeps its green check a statement about the merge someone is actually about to make."
+    ],
+    "enabled": true,
+    "schedule": ["every weekend"],
+    "minimumReleaseAge": null,
+    "rebaseWhen": "behind-base-branch"
+  },
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"]
+  },
+  "ignorePaths": [],
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/^tests/requirements\\.txt$/",
+      "/^support/requirements-build\\.txt$/"
+    ]
+  },
+  "pip_requirements": {
+    "description": "The pip-compile manager reads the .in sources and updates the locks; this one would edit the locks directly, without uv.",
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "description": "A major needs a proper read of its changelog, which rarely happens the week it lands. Park it on the dashboard so it stops holding a concurrency slot, and tick it there when someone is ready to do that work.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "A lock file refresh carries no update anyone is waiting on, so it is created last and takes one of the concurrency slots above only when a real update does not need it.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "prPriority": -1
+    },
+    {
+      "description": "Manage GitHub Actions SHA pins by hand. A digest-bump PR is a branch in this repo, so CI would run the new action code before anyone reviews it.",
+      "matchManagers": ["github-actions"],
+      "enabled": false
+    },
+    {
+      "description": "The .in sources name the tools without versions, so the only version to move is the one pinned in the lock.",
+      "matchManagers": ["pip-compile"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "description": "Everything in the locks is a CI or dev tool, so batch their non-major updates into one PR.",
+      "matchManagers": ["pip-compile"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "CI tools (non-major)"
+    },
+    {
+      "description": "A 0.x release makes no compatibility promise; a ruff minor adds lint rules that can fail CI. Each gets its own PR rather than riding in the batch above, where one broken member holds up the safe ones.",
+      "matchManagers": ["pip-compile"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "<1.0.0",
+      "groupName": null
+    }
+  ]
+}
