@@ -22,7 +22,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13"]
     runs-on: ${{ matrix.os }}
 
@@ -86,7 +86,7 @@ jobs:
   # The release files are built apart from the tests, with only the hashed
   # build tools installed, so no test dependency runs where they are made.
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -131,7 +131,7 @@ jobs:
 
   publish:
     needs: [test, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # The pypi environment deploys only from main and v* tags, and PyPI
     # accepts uploads only from this environment.
     environment:
