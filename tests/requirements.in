@@ -1,0 +1,18 @@
+# Source for tests/requirements.txt; after editing, regenerate it with the
+# command in that file's header.
+
+# base (from pyproject.toml)
+pyyaml
+
+# all test deps
+build
+lxml
+mypy
+pre-commit
+pytest
+pytest-asyncio
+pytest-cov
+pytest-html
+ruff
+types-python-dateutil
+types-pyyaml

@@ -1,0 +1,4 @@
+# Source for support/requirements-build.txt, the tools that build the release
+# files; after editing, regenerate it with the command in that file's header.
+build
+setuptools
