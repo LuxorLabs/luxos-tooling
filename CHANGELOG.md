@@ -16,6 +16,9 @@ Please, use the format:
 ## [Unreleased]
 
  - ci: fix daily workflow, update sq token
+ - ci: install CI tools from hash-pinned lock files; build release files in their own job
+ - ci: test on Python 3.11 to 3.13
+ - ci: add Renovate to keep the CI tool locks up to date
 
 ## [0.2.5]
 
