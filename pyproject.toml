@@ -9,15 +9,12 @@ version = "0.2.5"
 description = "The all encompassing LuxOS python library."
 readme = "README.md"
 license = { text = "MIT" }  # TODO I don't think this is a MIT??
-requires-python = ">= 3.9"
+requires-python = ">= 3.11"
 
 # TODO more classifiers
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.8",
-  "Programming Language :: Python :: 3.9",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -54,7 +51,7 @@ namespaces = true
 
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 line-length = 88
 src = ["src/luxos"]
 exclude = [

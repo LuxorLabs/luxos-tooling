@@ -6,7 +6,7 @@ These are instructions for developers, to quickly start coding for `luxos`.
 ## Pre-requisites
 There are essentially three pre-requisites.
 
-We assume you **have installed a recent version of python (eg. >=3.10)** and the python binary
+We assume you **have installed a recent version of python (>=3.11)** and the python binary
 is in the path. If so the following should be verified:
 ```bash
 $> python3 --version

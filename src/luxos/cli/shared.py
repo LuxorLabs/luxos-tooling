@@ -1,16 +1,12 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import types
 from typing import Callable
 
 # The return type of add_arguments
 
-if sys.version_info >= (3, 10):
-    ArgsCallback = Callable[[argparse.Namespace], None | argparse.Namespace]
-else:
-    ArgsCallback = Callable
+ArgsCallback = Callable[[argparse.Namespace], None | argparse.Namespace]
 
 
 # The luxor base parser
