@@ -94,6 +94,12 @@ def parse_args(args=None):
     parser.add_argument("initfile", type=Path)
     parser.add_argument("--release", action="store_true")
     parser.add_argument(
+        "--no-isolation",
+        dest="noisolation",
+        action="store_true",
+        help="build with the installed build backend instead of fetching one",
+    )
+    parser.add_argument(
         "-n", "--dry-run", dest="dryrun", action="store_true", help="dry run"
     )
     return parser.parse_args(args)
@@ -136,7 +142,10 @@ def main(args):
         initfile.save()
 
         if not args.dryrun:
-            subprocess.check_call([sys.executable, "-m", "build"])  # noqa: S603
+            cmd = [sys.executable, "-m", "build"]
+            if args.noisolation:
+                cmd.append("--no-isolation")
+            subprocess.check_call(cmd)  # noqa: S603
 
 
 if __name__ == "__main__":

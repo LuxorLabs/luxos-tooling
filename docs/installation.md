@@ -24,9 +24,9 @@ Head to [python](https://www.python.org/downloads) and download the
 most recent installer following the on-screen instructions.
 :::
 :::{tab} Mac OS native
-MacOS comes pre-installed with python (3.9 under /usr/bin/python), which is supported.. just.
+MacOS comes pre-installed with python 3.9 under /usr/bin/python3, which is too old: luxos needs 3.11 or later.
 
-You'd better off installing an updated version from [python](https://www.python.org/downloads),
+Install an updated version from [python](https://www.python.org/downloads),
 and follow the instructions.
 :::
 :::{tab} Mac OS brew
