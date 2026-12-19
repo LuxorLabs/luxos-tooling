@@ -22,6 +22,8 @@ Please, use the format:
  - ci: run the Ubuntu jobs on ubuntu-latest
  - ci: add Renovate to keep the CI tool locks up to date
  - ci: add a ci-ok job that passes only when every pull request job passes, for the ruleset to require
+ - ci: a v* tag runs only tag.yml, so it no longer also publishes a beta; tag.yml creates the GitHub release with the final files
+ - docs: add a security policy (SECURITY.md)
 
 ## [0.2.5]
 

@@ -1,11 +1,11 @@
 name: Master build
 
+# v* tags are released by tag.yml alone; building here too would also
+# publish a beta of the version being released.
 on:
   push:
     branches:
       - main
-    tags:
-      - v*
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
