@@ -21,6 +21,7 @@ Please, use the format:
  - ci: test on Python 3.11 to 3.13
  - ci: run the Ubuntu jobs on ubuntu-latest
  - ci: add Renovate to keep the CI tool locks up to date
+ - ci: add a ci-ok job that passes only when every pull request job passes, for the ruleset to require
 
 ## [0.2.5]
 
