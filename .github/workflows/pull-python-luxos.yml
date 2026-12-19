@@ -117,3 +117,24 @@ jobs:
             dist
             release-version.txt
           if-no-files-found: error
+
+  # The one check the Default ruleset requires, so adding or renaming a matrix
+  # leg needs no ruleset change. Any result but success fails it, skipped
+  # included. always(): without it a failed job would skip ci-ok, and GitHub
+  # counts a skipped required check as passed.
+  ci-ok:
+    if: always()
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::A required job ended with: $result"
+              exit 1
+            fi
+          done
